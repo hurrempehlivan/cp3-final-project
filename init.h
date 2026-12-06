@@ -7,6 +7,6 @@
 
 
 void initializeTypes(Type Types[]);
-
+void initializeMoves(Move Moves[],Type Types[]);
 
 #endif

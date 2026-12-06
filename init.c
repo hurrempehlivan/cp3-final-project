@@ -41,6 +41,42 @@ fclose(fp);
 
 
 
+ void initializeMoves(Move Moves[],Type Types[]){
+    FILE *fp=fopen("moves.txt","r");
+    if(fp==NULL){
+        fprintf(stderr,"Error opening moves.txt\n");
+        exit(1);
+
+    }
+    char typeName[20];
+    char categoryName[20];
+
+    for(int i=0;i<486;i++){
+       fscanf(fp," %s %s %s %f",Moves[i].name,typeName,categoryName,&Moves[i].power);
+
+
+
+
+    for(int j=0;j<19;j++){
+        if(strcmp(Types[j].name,typeName)==0){
+            Moves[i].type=Types[j];
+            break;
+        }
+    }
+
+   if(strcmp(categoryName,"Physical")==0){
+    Moves[i].category=PHYSICAL;
+   }else{
+    Moves[i].category=SPECIAL;
+   }
+
+ }
+ fclose(fp);
+ 
+}
+
+
+
 
 
 
