@@ -76,6 +76,55 @@ fclose(fp);
 }
 
 
+  void initializePokemons(Pokemon Pokemons[],Type Types[],Move Moves[]){
+    FILE *fp=fopen("pokemon.txt","r");
+    if(fp==NULL){
+        fprintf(stderr,"error opening pokemon.txt\n");
+        exit(1);
+    }
+
+  char type1Name[20];
+  char type2Name[20];
+
+  for(int i=0;i<1015;i++){
+    fscanf(fp,"%s %s %s %d %d %d %d %d %d",Pokemons[i].name,type1Name,type2Name,&Pokemons[i].maxHP,&Pokemons[i].attack,&Pokemons[i].defense,&Pokemons[i].spAtk,&Pokemons[i].spDef,Pokemons[i].speed);
+   Pokemons[i].currentHP=Pokemons[i].maxHP;
+  
+
+   for(int j=0;j<19;j++){
+    if(strcmp(Types[j].name,type1Name)==0){
+        Pokemons[i].types[0]=Types[j];
+
+    }
+    if(strcmp(Types[j].name,type2Name)==0){
+        Pokemons[i].types[1]=Types[j];
+
+    }
+   }
+
+
+    Pokemons[i].moves[0]=Moves[i%486];
+    Pokemons[i].moves[1]=Moves[(i+1) % 486];
+    Pokemons[i].moves[2]=Moves[(i+2) % 486];
+    Pokemons[i].moves[3]=Moves[(i+3) % 486];
+
+  }
+  
+
+  fclose(fp);
+
+
+
+
+  }
+
+
+    void initialize(Type Type[],Move Moves[],Pokemon Pokemons[]){
+   initializeTypes(Type);
+   initializeMoves(Moves,Type);
+   initializePokemons(Pokemons,Type,Moves);
+ 
+    }
 
 
 
