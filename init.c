@@ -87,7 +87,7 @@ fclose(fp);
   char type2Name[20];
 
   for(int i=0;i<1015;i++){
-    fscanf(fp,"%s %s %s %d %d %d %d %d %d",Pokemons[i].name,type1Name,type2Name,&Pokemons[i].maxHP,&Pokemons[i].attack,&Pokemons[i].defense,&Pokemons[i].spAtk,&Pokemons[i].spDef,Pokemons[i].speed);
+    fscanf(fp,"%s %s %s %d %d %d %d %d %d",Pokemons[i].name,type1Name,type2Name,&Pokemons[i].maxHP,&Pokemons[i].attack,&Pokemons[i].defense,&Pokemons[i].spAtk,&Pokemons[i].spDef,&Pokemons[i].speed);
    Pokemons[i].currentHP=Pokemons[i].maxHP;
   
 
