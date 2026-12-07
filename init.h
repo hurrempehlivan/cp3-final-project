@@ -7,7 +7,7 @@
 
 
 void initializeTypes(Type Types[]);
-void initializeMoves(Move Moves[],Type Types[]);
-void initializePokemons(Pokemon Pokemons[],Type Types[],Move Moves[]);
-void initialize (Type Types[],Move Moves[],Pokemon Pokemons[]);
+void initializeMoves(Move **Moves,int *moveCount,Type Types[]);
+void initializePokemons(Pokemon **Pokemons,int *pokemonCount,Type Types[],Move Moves[],int moveCount);
+void initialize (Type Types[],Move **Moves,int *moveCount,Pokemon **Pokemons,int *pokemonCount,Player *Player1,Player *Player2);
 #endif
