@@ -3,9 +3,9 @@
 
 #include "structs.h"
 
- float getTypeMultiplier(Type atkType,Type defType);
- int calculateDamage(Pokemon attacker,Pokemon defender,Move move);
- void performAttack(Pokemon *attacker,Pokemon *defender,Move move);
+ int calculateDistance(Position p1,Position p2);
+ void printBoard(Player Player1,Player Player2);
+ void applyDamage(Player *Player1,int action1,int moveIdx1,Player *Player2,int action2,int moveIdx2,char *attackSummary);
 
 
 #endif
