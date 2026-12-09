@@ -1,0 +1,295 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "game.h"
+# include "battle.h"
+
+int hasAlivePokemon(Player player){
+    for(int i=0;i<6;i++){
+        if(player.Pokemons[i].currentHP>0){
+            return 1;
+  
+        }
+    }
+     return 0;
+}
+
+int selectAction(Player *player){
+     int choice;
+    do{
+        printf("enter your choice 1-Attack ,2-Change , 3- Pokemon Move %s ",player->name);
+        scanf(" %d",&choice);
+        
+    }while(choice <1 ||choice >3);
+   return choice;
+}
+
+
+int selectMove(Player *player){
+    Pokemon curr=player->Pokemons[player->currentIndex];
+    int choice;
+    do{
+     for(int i=0;i<4;i++){
+        printf("%d %s (range %d )\n",i+1 ,curr.moves[i].name,curr.moves[i].range);
+
+     }
+
+      printf("please select a move ");
+      scanf("%d", &choice);
+       
+    }while(choice <1 || choice>4);
+    return choice-1;
+}
+
+
+
+  int selectPokemon(Player *player){
+  int choice;
+  int valid=0;
+
+    do{
+       
+       
+        for(int i=0;i<6;i++){
+            if(player->Pokemons[i].currentHP >0 ){
+                printf("%d %s %d %d ",i+1 ,player->Pokemons[i].name,player->Pokemons[i].currentHP,player->Pokemons[i].maxHP);
+            }
+        }
+
+   printf("please enter a pokemon to switch: ");
+   scanf("%d",&choice);
+
+
+            if(choice >=1 && choice <=6 && player->Pokemons[choice -1].currentHP>0 ){
+                valid=1;
+
+            }else{
+              printf("ınvalid selection ");
+            }
+          }while(!valid);
+  return choice -1;
+        }
+    
+  
+
+
+  Position selectTargetCell(Player *player,Position opponentPos){
+    Position target;
+  int dist;
+    
+ int valid=0;
+    do{
+      printf("enter target coordinates (x y): ");
+      scanf("%d %d", &target.x, &target.y);
+
+ dist=calculateDistance(player->position, target);
+
+  if(target.x>=0 && target.x<=9 && target.y>=0 && target.y<=9 && !(target.x == opponentPos.x && target.y== opponentPos.y)&& dist >=1 && dist <=3 ){
+   valid=1;
+
+  }else{
+    printf("ınvalid cell\n");
+  }
+
+
+  }while(!valid);
+   return target;
+
+  }
+
+  void playRound(Player *Player1,Player *Player2,RoundLog *roundLog){
+    printBoard(*Player1,*Player2);
+    
+    int action1=selectAction(Player1);
+    int action2=selectAction(Player2);
+
+  int moveIdx1=0 ,moveIdx2 =0;
+  int switchIdx1= 0,switchIdx2 =0;
+  Position target1=Player1->position;
+  Position target2=Player2->position;
+
+
+
+    if(action1==1){
+      moveIdx1 =selectMove(Player1);
+    }else if(action1==2){
+      switchIdx1=selectPokemon(Player1);
+    }else if(action1==3){
+      target1=selectTargetCell(Player1,Player2->position);
+    }
+
+
+   if(action2 ==1){
+    moveIdx2=selectMove(Player2);
+   }else if(action2==2){
+    switchIdx2=selectPokemon(Player2);
+  }else if(action2==3){
+    target2=selectTargetCell(Player2,Player1->position);
+  }
+
+roundLog->summary[0]='\0';
+
+
+
+
+        if(action1==2){
+         Player1->currentIndex=switchIdx1;
+         printf("%s switched to %s\n",Player1->name,Player1->Pokemons[Player1->currentIndex].name);
+        addText(roundLog->summary,Player1->name);
+        addText(roundLog->summary,"switched to " );
+        addText(roundLog->summary,Player1->Pokemons[Player1->currentIndex].name);
+    }
+  
+        if(action2 == 2) {
+         Player2->currentIndex=switchIdx2;
+         printf("%s switched to %s\n",Player2->name,Player2->Pokemons[Player2->currentIndex].name);
+           if(roundLog->summary[0] != '\0'){
+            addText(roundLog->summary, " - ");
+           }
+
+         addText(roundLog->summary,Player2->name);
+        addText(roundLog->summary,"switched to " );
+        addText(roundLog->summary,Player2->Pokemons[Player2->currentIndex].name);
+
+        }
+
+
+         int speed1=Player1->Pokemons[Player1->currentIndex].speed;
+         int speed2=Player2->Pokemons[Player2->currentIndex].speed;
+
+         if(speed1>= speed2){
+           if(action1==3 ){
+
+           if (!(target1.x == Player2->position.x && target1.y ==Player2->position.y)){
+             Player1->position =target1;
+             if(roundLog->summary[0] !='\0'){
+              addText(roundLog->summary," - ");
+             }
+              addText(roundLog->summary,Player1->Pokemons[Player1->currentIndex].name);
+              addText(roundLog->summary," moved to ");
+              addText(roundLog->summary," (");
+               addNumber(roundLog->summary,target1.x);
+              addText(roundLog->summary,",");
+              addNumber(roundLog->summary,target1.y);
+               addText(roundLog->summary,")");
+             } else{
+              printf("%s 's movement cancelled \n",Player1->Pokemons[Player1->currentIndex].name);
+             }
+            }
+
+        if(action2==3) {
+
+        if (!(target2.x == Player1->position.x && target2.y ==Player1->position.y)){
+             Player2->position =target2;
+             if(roundLog->summary[0] !='\0'){
+               addText(roundLog->summary," - ");
+             }
+              addText(roundLog->summary,Player2->Pokemons[Player2->currentIndex].name);
+              addText(roundLog->summary," moved to ");
+               addText(roundLog->summary,"(");
+              addNumber(roundLog->summary,target2.x);
+               addText(roundLog->summary,",");
+              addNumber(roundLog->summary,target2.y);
+               addText(roundLog->summary,")");
+
+             
+             } else{
+              printf("%s 2s movement cancelled \n",Player2->Pokemons[Player2->currentIndex].name);
+             }
+
+         }
+        }else{ 
+          if(action2==3){ 
+            if( !(target2.x == Player1->position.x && target2.y == Player1->position.y)) {
+             Player2->position=target2;
+       if (roundLog->summary[0] != '\0') {
+                    addText(roundLog->summary, " - ");
+                }
+                addText(roundLog->summary, Player2->Pokemons[Player2->currentIndex].name);
+                addText(roundLog->summary, " moved to (");
+                addNumber(roundLog->summary, target2.x);
+                addText(roundLog->summary, ",");
+                addNumber(roundLog->summary, target2.y);
+                addText(roundLog->summary, ")");
+            } else {
+                printf("%s's movement cancelled\n", Player2->Pokemons[Player2->currentIndex].name);
+            }
+        }
+        
+           if(action1==3){
+
+           if( !(target1.x == Player2->position.x && target1.y ==Player2->position.y)){
+             Player1->position =target1;
+             if(roundLog->summary[0] !='\0'){
+              addText(roundLog->summary," - ");
+             }
+             addText(roundLog->summary," moved to (");
+             addNumber(roundLog->summary,target1.x);
+             addText(roundLog->summary," moved to ");
+             addNumber(roundLog->summary,target1.y);
+             addText(roundLog->summary,")");
+             
+             } else{
+              printf("%s 's movement cancelled \n",Player1->Pokemons[Player1->currentIndex].name);
+             }
+            }
+          }
+          applyDamage(Player1,action1,moveIdx1,Player2,action2,moveIdx2,roundLog->summary);
+        }
+
+  void game(Player *Player1,Player *Player2) {
+     RoundLog *history=NULL;
+     int roundCount=0;
+
+     while(hasAlivePokemon(*Player1) && hasAlivePokemon(*Player2)){
+      roundCount++;
+      RoundLog *temp;
+      if(history == NULL){
+       temp=(RoundLog *)malloc(sizeof(RoundLog));
+      }else{
+temp=(RoundLog *)realloc(history,roundCount * sizeof(RoundLog));
+      }
+
+         if(temp ==NULL){
+        printf("memory allocation failed for roundlog \n");
+        if(history !=NULL){
+          free(history);
+        }
+        return;
+      }
+      history=temp;
+
+
+    history[roundCount -1].roundNumber =roundCount;
+    playRound(Player1,Player2, &history[roundCount -1]);
+     }
+     
+      if(hasAlivePokemon(*Player1)){
+        printf("\nWinner: %s \n", Player1->name);
+
+      }else{
+          printf("\nWinner: %s \n", Player2->name);
+      }
+
+      for(int i=0;i<roundCount;i++){
+        printf("round %d: %s\n",history[i].roundNumber,history[i].summary);
+      }
+
+     if(history !=NULL){
+       free(history);
+     }
+
+    }
+
+
+  
+
+
+
+
+
+
+
+    
+   
+  
