@@ -6,11 +6,11 @@
 
  void addText(char dest[],char src[]){
   int i=0;
-  while(dest[i] !='\0'){
+  while(i<199 && dest[i] !='\0'){
     i++;
   }
      int j=0;
-     while(src[j] !='\0'){
+     while(i<199 && src[j] !='\0'){
       dest[i]=src[j];
       i++;
       j++;
@@ -96,8 +96,8 @@
     Pokemon p2=Player2.Pokemons[Player2.currentIndex];
     int dist=calculateDistance(Player1.position,Player2.position);
 
-    printf("\n1: %s %d/%d HP (%d,%d)n",p1.name,p1.currentHP,p1.maxHP,Player1.position.x,Player1.position.y);
-    printf("\n2: %s %d/%d HP (%d,%d)n",p2.name,p2.currentHP,p2.maxHP,Player2.position.x,Player2.position.y);
+    printf("\n1: %s %d/%d HP (%d,%d)\n",p1.name,p1.currentHP,p1.maxHP,Player1.position.x,Player1.position.y);
+    printf("\n2: %s %d/%d HP (%d,%d)\n",p2.name,p2.currentHP,p2.maxHP,Player2.position.x,Player2.position.y);
     printf("distance: %d\n\n",dist);
     
   }
@@ -183,39 +183,62 @@
 
       if(defender->currentHP<=0){
         printf("%s fainted \n",defender->name);
+
+
+       addText(summary," - ");
+
+        addText(summary,defender->name);
+        addText(summary," fainted");
+
+
+
         for(int i=0;i<6;i++){
             if(defPlayer->Pokemons[i].currentHP>0){
                 defPlayer->currentIndex=i;
                 printf("%s sent out %s\n",defPlayer->name,defPlayer->Pokemons[i].name);
-                break;
+               
+            addText(summary," - ");
+            addText(summary,defPlayer->name);
+            addText(summary," sent out ");
+            addText(summary,defPlayer->Pokemons[i].name);
+
+            break;
+        }
+            
+
+
+
+
             }
         }
-
       }
-
-    }
+      
 
     
 
      void applyDamage(Player *Player1,int action1,int moveIdx1,Player *Player2,int actions2,int moveIdx2,char summary[]){
+     
         int speed1=Player1->Pokemons[Player1->currentIndex].speed;
        int speed2=Player2->Pokemons[Player2->currentIndex].speed;
 
+       int index1=Player1->currentIndex;
+       int index2=Player2->currentIndex;
+
         if(speed1>=speed2){
-            if(action1==1 && Player1->Pokemons[Player1->currentIndex].currentHP>0){
+            if(action1==1 && Player1->Pokemons[index1].currentHP>0){
                 performAttack(Player1,moveIdx1,Player2, summary);
             }
 
-              if(actions2 == 1 && Player2->Pokemons[Player2->currentIndex].currentHP>0){
+              if(actions2 == 1 && Player2->Pokemons[index2].currentHP>0){
                 performAttack(Player2,moveIdx2,Player1, summary);
          
               }
             }else{
-                if(actions2==1 && Player2->Pokemons[Player2->currentIndex].currentHP>0){
+                if(actions2==1 && Player2->Pokemons[index2].currentHP>0){
                 performAttack(Player2,moveIdx2,Player1, summary);
 
         }
-         if(action1==1 && Player1->Pokemons[Player1->currentIndex].currentHP>0){
+         if(action1==1 && Player1->Pokemons[index1].currentHP>0){
                 performAttack(Player1,moveIdx1,Player2, summary);
 
 

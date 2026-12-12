@@ -9,7 +9,7 @@ int hasAlivePokemon(Player player);
  int selectMove(Player *player);
 int selectPokemon(Player *player);
 Position selectTargetCell(Player *player,Position opponentPos);
-void playRound(Player *Player1, Player*Player2, RoundLog *roundLog);
+void playRround(Player *Player1, Player*Player2, RoundLog *roundLog);
 void game(Player *Player1, Player *Player2);
  
   
