@@ -14,6 +14,8 @@ int hasAlivePokemon(Player player){
      return 0;
 }
 
+
+
 int selectAction(Player *player){
      int choice=0;
      int ch;
@@ -23,9 +25,19 @@ int selectAction(Player *player){
         printf("2-Change\n");
         printf("3-Move\n");
 
-        if(scanf(" %d",&choice) !=1){
-        choice=0;
+
+
+        int result = scanf(" %d",&choice);
+
+        if(result == EOF){
+          return -1;
+          }
+
+       if(result != 1){
+          choice = 0;
         }
+
+    
       while((ch=getchar()) != '\n' && ch !=EOF){
       }
     
@@ -51,8 +63,14 @@ int selectAction(Player *player){
 
       printf("please select a move ");
 
-      if(scanf("%d", &choice) !=1){
-        choice =0;
+      int result = scanf("%d", &choice);
+
+      if(result == EOF){
+        return -1;
+      }
+
+       if(result != 1){
+        choice = 0;
       }
        
     while((ch = getchar()) != '\n' && ch !=EOF){
@@ -88,7 +106,14 @@ int selectAction(Player *player){
         }
 
    printf("please enter a pokemon to switch: ");
-   if(scanf("%d",&choice) !=1){
+     int result=scanf("%d",&choice);
+
+     if(result ==EOF){
+      return -1;
+     }
+   
+   
+   if(result !=1){
     choice =0;
 
 
@@ -125,6 +150,12 @@ int selectAction(Player *player){
     do{
       printf("enter target coordinates (x y): ");
      result= scanf("%d %d", &target.x, &target.y);
+     if(result ==EOF){
+    target.x = -1;
+    target.y = -1;
+    return target;
+}
+     
 
 
      while((ch=getchar()) != '\n' && ch !=EOF){
@@ -153,11 +184,18 @@ int selectAction(Player *player){
 
   }
 
-  void playRound(Player *Player1,Player *Player2,RoundLog *roundLog,int roundNumber){
+  int playRound(Player *Player1,Player *Player2,RoundLog *roundLog,int roundNumber){
     printBoard(*Player1,*Player2);
     
     int action1=selectAction(Player1);
+    if(action1 ==-1){
+      return 0;
+    }
     int action2=selectAction(Player2);
+    if(action2 ==-1){
+      return 0;
+    }
+
 
   int moveIdx1=0 ,moveIdx2 =0;
   int switchIdx1= 0,switchIdx2 =0;
@@ -168,21 +206,39 @@ int selectAction(Player *player){
 
     if(action1==1){
       moveIdx1 =selectMove(Player1);
+        if(moveIdx1 == -1){
+        return 0;
+    }
     }else if(action1==2){
       switchIdx1=selectPokemon(Player1);
+       if(switchIdx1 == -1){
+        return 0;
+
+    }
     }else if(action1==3){
       target1=selectTargetCell(Player1,Player2->position);
+       if(target1.x == -1){
+        return 0;
     }
-
+    }
 
    if(action2 ==1){
     moveIdx2=selectMove(Player2);
+     if(moveIdx2 == -1){
+        return 0;
+    }
    }else if(action2==2){
     switchIdx2=selectPokemon(Player2);
+      if(switchIdx2 == -1){
+        return 0;
+      }
   }else if(action2==3){
     target2=selectTargetCell(Player2,Player1->position);
+      if(target2.x == -1){
+        return 0;
   }
 
+}
 roundLog->summary[0]='\0';
 
 
@@ -307,7 +363,7 @@ roundLog->summary[0]='\0';
              addText(roundLog->summary,Player1->Pokemons[Player1->currentIndex].name);
              addText(roundLog->summary," moved to (");
              addNumber(roundLog->summary,target1.x);
-             addText(roundLog->summary," moved to ");
+             addText(roundLog->summary,",");
              addNumber(roundLog->summary,target1.y);
              addText(roundLog->summary,")");
              
@@ -325,6 +381,7 @@ roundLog->summary[0]='\0';
           }
           applyDamage(Player1,action1,moveIdx1,Player2,action2,moveIdx2,roundLog->summary);
           roundLog->roundNumber = roundNumber;
+          return 1;
         }
 
   void game(Player *Player1,Player *Player2) {
@@ -345,7 +402,11 @@ roundLog->summary[0]='\0';
       history=temp;
 
 
-    playRound(Player1,Player2, &history[roundCount -1],roundCount);
+      if(playRound(Player1,Player2, &history[roundCount -1],roundCount) == 0){
+    printf("\nGame terminated.\n");
+    free(history);
+    return;
+}
      }
      
       if(hasAlivePokemon(*Player1)){
